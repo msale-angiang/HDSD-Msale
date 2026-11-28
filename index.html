@@ -75,6 +75,16 @@ button{font:inherit}
 .results .none{padding:12px;color:var(--muted)}
 .toplinks{display:flex;gap:10px;flex:none}
 .menu-btn{display:none}
+.btn.err-btn{display:none}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 6px}
+.qbtn{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;color:#0b2a5c;text-decoration:none;box-shadow:0 5px 0 #d5e0f2,0 12px 22px rgba(10,60,150,.12);border:1px solid #e3ebf8;transition:transform .12s}
+.qbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d5e0f2}
+.qbtn span{display:flex;flex-direction:column;min-width:0}.qbtn b{font-weight:800;font-size:15px;line-height:1.25}.qbtn small{font-size:12.5px;color:#5a6b88;font-weight:500}
+.qbtn.hot{background:linear-gradient(180deg,#ff5a4e,#c8161d);color:#fff;border-color:#b3121a;box-shadow:0 5px 0 #8f0d12,0 12px 22px rgba(200,22,29,.28)}.qbtn.hot small{color:#ffe1de}
+@media (max-width:900px){.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qbtn{padding:12px}}
+@media (max-width:860px){.btn.err-btn{display:inline-flex;margin-left:auto;flex:none}}
+@media (max-width:440px){.brand>div:not(.logo){display:none}.btn.err-btn{padding-inline:12px}}
+
 /* ===== layout ===== */
 .wrap{max-width:1320px;margin:0 auto;padding:0 20px}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;padding:26px 0 60px}
@@ -291,6 +301,7 @@ footer b{color:#fff}
 <header class="top"><div class="top-in">
   <button class="btn red sm menu-btn" id="menuBtn" aria-label="Mở menu">☰ Menu</button>
   <a class="brand" href="#trang-chu"><div class="logo">m</div><div><b>mSale Pro · Hướng dẫn</b><span>Kênh phân phối MobiFone An Giang</span></div></a>
+  <a class="btn red sm err-btn" href="#xu-ly-loi" aria-label="Xử lý lỗi">⚠ Xử lý lỗi</a>
   <div class="search"><input id="q" type="search" placeholder="Tìm chức năng: đổi SIM, VNeID, NFC…" autocomplete="off" aria-label="Tìm chức năng">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <div class="results" id="results"></div></div>
@@ -1024,12 +1035,13 @@ function renderTop(){const h=cur();document.getElementById("toplinks").innerHTML
 function renderSide(){
   const h=cur(),a=ARTICLES.find(x=>x.id===h),ag=a?a.g:(h.startsWith("nhom-")?h.slice(5):"");
   let s=`<div class="lbl">Vai trò của bạn</div><div class="chips">${chips()}</div><a class="nhead ${h==="trang-chu"?"on":""}" href="#trang-chu">${icon("grid","#0a4fc0","#3d8bff","sm")}Trang chủ</a>`;
+  s+=`<div class="lbl" style="margin-top:10px">Tiện ích</div>`+["xu-ly-loi","phan-quyen","faq","cap-nhat","lien-he"].map(k=>{const v=SPECIAL[k];return `<a class="nhead ${h===k?"on":""}" href="#${k}">${icon(v.icon,v.c1,v.c2,"sm")}${v.name}</a>`}).join("")+`<div class="lbl" style="margin-top:14px">Nhóm nghiệp vụ</div>`;
   const li=x=>`<li><a href="#${x.id}" class="${h===x.id?"on":""}"><span>${x.t}</span><span class="dot ${status(x)}" title="${SLBL[status(x)]}"></span></a></li>`;
   for(const g of GROUPS){const list=ARTICLES.filter(x=>x.g===g.id&&byRole(x));
     s+=`<a class="nhead ${ag===g.id&&!a?"on":""}" href="#nhom-${g.id}">${icon(g.icon,g.c1,g.c2,"sm")}${g.name}</a>`;
     if(g.subs)for(const sb of g.subs){const sl=list.filter(x=>x.sub===sb.id);if(sl.length)s+=`<div class="nsub">${sb.name}</div><ul class="nlist">${sl.map(li).join("")}</ul>`}
     else if(list.length)s+=`<ul class="nlist">${list.map(li).join("")}</ul>`}
-  s+=`<div class="lbl" style="margin-top:16px">Tiện ích</div>`+Object.entries(SPECIAL).map(([k,v])=>`<a class="nhead ${h===k?"on":""}" href="#${k}">${icon(v.icon,v.c1,v.c2,"sm")}${v.name}</a>`).join("");
+  
   document.getElementById("side").innerHTML=s}
 function viewHero(){
   const done=ARTICLES.filter(a=>CONTENT[a.id]).length;
@@ -1047,7 +1059,9 @@ function viewHome(){
     return `<a class="gcard" href="#nhom-${g.id}" style="${gs(g)}"><span class="count">${list.length} bài</span>${icon(g.icon,g.c1,g.c2,"xl")}<h3>${g.name}</h3><p>${g.desc}</p>
     <ul>${list.length?list.slice(0,4).map(a=>`<li>${a.t}</li>`).join("")+(list.length>4?`<li>+${list.length-4} bài khác</li>`:""):`<li>Không có bài cho vai trò ${esc(role)}</li>`}</ul><span class="btn sm">Xem nhóm →</span></a>`}).join("");
   const rec=ARTICLES.filter(a=>CONTENT[a.id]&&byRole(a)).map(a=>{const g=G[a.g];return `<a href="#${a.id}">${icon(g.icon,g.c1,g.c2,"sm")}<span>${a.t}<small>${g.name} · ${SLBL.full}</small></span></a>`}).join("");
-  return `<div class="stitle"><div><h2>Nhóm nghiệp vụ</h2><p>${role==="Tất cả"?"Tất cả vai trò":"Đang lọc theo vai trò "+esc(role)}</p></div><a class="btn" href="#phan-quyen">Bảng phân quyền →</a></div>
+  const qk=[["xu-ly-loi","Xử lý lỗi",ERRS.length+" lỗi thường gặp"],["phan-quyen","Bảng phân quyền","Ai được làm gì"],["faq","Câu hỏi thường gặp",FAQ.length+" câu hỏi"],["cap-nhat","Cập nhật mới",UPDATES[0].d]];
+  const quick=`<div class="quick">${qk.map(([k,n,sub])=>{const v=SPECIAL[k];return `<a class="qbtn${k==="xu-ly-loi"?" hot":""}" href="#${k}">${icon(v.icon,v.c1,v.c2,"sm")}<span><b>${n}</b><small>${sub}</small></span></a>`}).join("")}</div>`;
+  return quick+`<div class="stitle"><div><h2>Nhóm nghiệp vụ</h2><p>${role==="Tất cả"?"Tất cả vai trò":"Đang lọc theo vai trò "+esc(role)}</p></div><a class="btn" href="#phan-quyen">Bảng phân quyền →</a></div>
   <div class="groups">${cards}</div>
   <div class="stitle"><h2>Bắt đầu nhanh</h2></div>
   <div class="two"><div class="box recent"><h3>Bài đã có hướng dẫn đầy đủ</h3>${rec||'<p class="src">Chưa có bài cho vai trò này.</p>'}
